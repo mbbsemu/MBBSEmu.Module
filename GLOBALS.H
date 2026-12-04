@@ -7,9 +7,10 @@
 extern int moduleState;
 
 // Pointer to our MCV file
-extern FILE *mcv;
+extern HMCVFILE mcv;
 
-extern BTVFILE *bdb;
+// Our data file (V10 uses the dfa* API in place of the old *btv calls)
+extern DFAFILE *bdb;
 
 #define ACCOUNT_LOG "MBBSEmu"
 #define LOG(s) shocst(ACCOUNT_LOG, s)

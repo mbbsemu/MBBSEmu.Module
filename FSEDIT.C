@@ -9,7 +9,7 @@ static void copyToPrfptr(const char *str) {
   prfptr += strlen(str);
 }
 
-static int onDoneEditing(int quitex) {
+static SHORT onDoneEditing(SHORT quitex) {
   UserData *userData = getUserData();
 
   // full screen editing wipes our state, restore it

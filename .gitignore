@@ -1,0 +1,6 @@
+# Visual Studio build output
+bin/
+obj/
+.vs/
+*.user
+*.suo

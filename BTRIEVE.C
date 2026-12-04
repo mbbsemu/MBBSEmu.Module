@@ -45,7 +45,7 @@ static void ladd(long value) {
   dbRecord.lvalue = value;
   strcpy(dbRecord.svalue, ltoa(value));
 
-  if (!dinsbtv(&dbRecord)) {
+  if (!dfaInsertDup(&dbRecord)) {
     prfmsg(INSFAIL);
   }
 }
@@ -58,24 +58,26 @@ static void sadd(const char *value) {
   dbRecord.lvalue = hash(value);
   strcpy(dbRecord.svalue, value);
 
-  if (!dinsbtv(&dbRecord)) {
+  if (!dfaInsertDup(&dbRecord)) {
     prfmsg(INSFAIL);
   }
 }
 
-static int mbbs_qeqbtv(char *rec, char *b, int c) { return qeqbtv(b, c); }
-static int mbbs_qgtbtv(char *rec, char *b, int c) { return qgtbtv(b, c); }
-static int mbbs_qgebtv(char *rec, char *b, int c) { return qgebtv(b, c); }
-static int mbbs_qltbtv(char *rec, char *b, int c) { return qltbtv(b, c); }
-static int mbbs_qlebtv(char *rec, char *b, int c) { return qlebtv(b, c); }
-static int mbbs_qlobtv(char *rec, char *b, int c) { return qlobtv(c); }
-static int mbbs_qhibtv(char *rec, char *b, int c) { return qhibtv(c); }
+// V10 replaces the legacy *btv() Btrieve calls with the dfa*() API.
+static int mbbs_qeqbtv(char *rec, char *b, int c) { return dfaQueryEQ(b, (SHORT)c); }
+static int mbbs_qgtbtv(char *rec, char *b, int c) { return dfaQueryGT(b, (SHORT)c); }
+static int mbbs_qgebtv(char *rec, char *b, int c) { return dfaQueryGE(b, (SHORT)c); }
+static int mbbs_qltbtv(char *rec, char *b, int c) { return dfaQueryLT(b, (SHORT)c); }
+static int mbbs_qlebtv(char *rec, char *b, int c) { return dfaQueryLE(b, (SHORT)c); }
+static int mbbs_qlobtv(char *rec, char *b, int c) { return dfaQueryLO((SHORT)c); }
+static int mbbs_qhibtv(char *rec, char *b, int c) { return dfaQueryHI((SHORT)c); }
 
-static void mbbs_gcrbtv(char *a, int b) { gcrbtv(a, b); }
-static int mbbs_qnxbtv(char *rec) { return qnxbtv(); }
+// gcrbtv(): get the record at the current position (NULL = into bdb->data)
+static void mbbs_gcrbtv(char *a, int b) { dfaAbsRec(a, (SHORT)b); }
+static int mbbs_qnxbtv(char *rec) { return dfaQueryNX(); }
 
-static int mbbs_slobtv(char *rec, char *a, int b) { return slobtv(rec); }
-static int mbbs_snxbtv(char *rec) { return snxbtv(rec); }
+static int mbbs_slobtv(char *rec, char *a, int b) { return dfaStepLO(rec); }
+static int mbbs_snxbtv(char *rec) { return dfaStepNX(rec); }
 
 typedef struct _KEY {
   int offset;

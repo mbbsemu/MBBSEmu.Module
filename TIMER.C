@@ -8,7 +8,7 @@
 static int rtiCounter = 0;
 static BOOL rtkickInstalled = FALSE;
 
-static void timerFunction() {
+static void timerFunction(void) {
   int usr;
   unsigned long now = hrtval();
   unsigned int seconds = (unsigned int)((now >> 16) & 0xFFFF);
@@ -17,7 +17,7 @@ static void timerFunction() {
   setmbk(mcv);
   
   for (usr = 0; usr < nterms; ++usr) {
-    if (user[usr].state == moduleState) {
+    if (usroff(usr)->state == moduleState) {
       prfmsg(TMROUT, seconds, fraction, rtiCounter);
       outprf(usr);
     }
@@ -28,7 +28,7 @@ static void timerFunction() {
   rtkick(1, timerFunction);
 }
 
-static void rtiFunction() {                       
+static void rtiFunction(void) {                       
   rtiCounter++;
 }
 

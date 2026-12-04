@@ -78,7 +78,7 @@ static void processResults(int saved) {
   outprf(usrnum);
 }
 
-static void onDoneEditing(int saved) {
+static void onDoneEditing(SHORT saved) {
   LOG1("substt value coming out is %d", usrptr->substt);
 
   // full screen editing wipes our state, restore it

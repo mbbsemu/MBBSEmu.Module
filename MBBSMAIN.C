@@ -15,8 +15,8 @@
 
 // Globals
 int moduleState;
-FILE *mcv = NULL;
-BTVFILE* bdb = NULL;
+HMCVFILE mcv = NULL;
+DFAFILE* bdb = NULL;
 
 static int initializeUserData() {
   memset(getUserData(), 0, sizeof(UserData));
@@ -28,13 +28,13 @@ static void cleanupUserData() {
   
 }
 
-static int sttrou() {
+static GBOOL sttrou(void) {
   int doDefaultInputProcessing = 1;
   int ret = 1;
   SubModule* subModule;
   
   setmbk(mcv);
-  setbtv(bdb);
+  dfaSetBlk(bdb);
 
   if (usrptr->substt == 0) {
     usrptr->substt = 1;
@@ -56,7 +56,7 @@ static int sttrou() {
   }
 
   rstmbk();
-  rstbtv();
+  dfaRstBlk();
 
   outprf(usrnum);
 
@@ -66,7 +66,7 @@ static int sttrou() {
   return ret; // return 0 to exit module
 };
 
-static void exit_routine();
+static void exit_routine(void);
    
 struct module example = {
   "", // should be empty and gotten from .MDF
@@ -91,7 +91,7 @@ static void initSubModules() {
   initOutputSubModule();
 }
 
-void EXPORT init__mbbsemu() {
+void EXPORT init__mbbsemu(void) {
   initSubModules();
   // get name from .MDF file
   stzcpy(example.descrp, gmdnam("MBBSEMU.MDF"), MNMSIZ);
@@ -100,7 +100,7 @@ void EXPORT init__mbbsemu() {
   
   mcv = opnmsg("MBBSEMU.MCV");
 
-  bdb = opnbtv("MBBSEMU.DAT", sizeof(DBRECORD));
+  bdb = dfaOpen("MBBSEMU.DAT", sizeof(DBRECORD), NULL);
 
   // allocate memory per user
   dclvda(sizeof(UserData));
@@ -111,14 +111,14 @@ void EXPORT init__mbbsemu() {
   rstmbk();  // pops
 };
 
-static void exit_routine() {
+static void exit_routine(void) {
   if (mcv != NULL) {
     clsmsg(mcv);
     mcv = NULL;
   }
 
   if (bdb != NULL) {
-    clsbtv(bdb);
+    dfaClose(bdb);
     bdb = NULL;
   }
 

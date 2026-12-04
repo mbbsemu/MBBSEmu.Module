@@ -1,0 +1,5 @@
+; Filename: MBBSEMU_EXP.DEF
+LIBRARY MBBSEMU.DLL
+; Export alias so The Major BBS V10 can find init__mbbsemu
+EXPORTS
+	_init__mbbsemu=init__mbbsemu	@1

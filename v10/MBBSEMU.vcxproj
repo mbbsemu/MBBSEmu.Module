@@ -1,0 +1,129 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <!--
+    MBBSEMU module for The Major BBS V10 (32-bit Win32 DLL).
+
+    Requires the MBBS V10 module SDK: https://github.com/TheMajorBBS/MBBS-v10-module-SDK
+    By default it is expected to be cloned next to this repository
+    (..\..\MBBS-v10-module-SDK from this v10 folder). Override with: msbuild /p:MBBSSDKDir=C:\path\to\sdk\
+  -->
+  <ItemGroup Label="ProjectConfigurations">
+    <ProjectConfiguration Include="Debug|Win32">
+      <Configuration>Debug</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Release|Win32">
+      <Configuration>Release</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+  </ItemGroup>
+  <PropertyGroup Label="Globals">
+    <VCProjectVersion>17.0</VCProjectVersion>
+    <Keyword>Win32Proj</Keyword>
+    <ProjectGuid>{E86F3E4C-03C6-4CBA-8162-2F73B9E3153D}</ProjectGuid>
+    <RootNamespace>MBBSEMU</RootNamespace>
+    <ProjectName>MBBSEMU</ProjectName>
+    <WindowsTargetPlatformVersion>10.0</WindowsTargetPlatformVersion>
+  </PropertyGroup>
+  <PropertyGroup Label="SDK">
+    <MBBSSDKDir Condition="'$(MBBSSDKDir)'==''">$(MSBuildThisFileDirectory)..\..\MBBS-v10-module-SDK\</MBBSSDKDir>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
+  <PropertyGroup Label="Configuration">
+    <ConfigurationType>DynamicLibrary</ConfigurationType>
+    <!-- Use the newest toolset installed with this Visual Studio (v143 on VS2022, v145 on VS2026). -->
+    <PlatformToolset>$(DefaultPlatformToolset)</PlatformToolset>
+    <CharacterSet>NotSet</CharacterSet>
+    <WholeProgramOptimization>false</WholeProgramOptimization>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)'=='Debug'" Label="Configuration">
+    <UseDebugLibraries>true</UseDebugLibraries>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)'=='Release'" Label="Configuration">
+    <UseDebugLibraries>false</UseDebugLibraries>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
+  <ImportGroup Label="PropertySheets">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+  </ImportGroup>
+  <PropertyGroup>
+    <OutDir>$(MSBuildThisFileDirectory)bin\$(Configuration)\</OutDir>
+    <IntDir>$(MSBuildThisFileDirectory)obj\$(Configuration)\</IntDir>
+    <TargetName>MBBSEMU</TargetName>
+    <LinkIncremental>false</LinkIncremental>
+  </PropertyGroup>
+  <ItemDefinitionGroup>
+    <ClCompile>
+      <WarningLevel>Level3</WarningLevel>
+      <SDLCheck>false</SDLCheck>
+      <ConformanceMode>true</ConformanceMode>
+      <CompileAs>CompileAsC</CompileAs>
+      <PreprocessorDefinitions>WIN32;GCWINNT;GCMVC;BBSVER=1000;USE_DEF_FILE;_CRT_SECURE_NO_WARNINGS;_CRT_SECURE_NO_DEPRECATE;_CRT_NONSTDC_NO_DEPRECATE;__BUILDV10MODULE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <AdditionalIncludeDirectories>$(MBBSSDKDir)inc;$(MBBSSDKDir)inc\msg\v10;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <StructMemberAlignment>8Bytes</StructMemberAlignment>
+      <!-- /J: char is unsigned by default, matching the MBBS headers -->
+      <AdditionalOptions>/J %(AdditionalOptions)</AdditionalOptions>
+      <DebugInformationFormat>ProgramDatabase</DebugInformationFormat>
+    </ClCompile>
+    <Link>
+      <SubSystem>Windows</SubSystem>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+      <AdditionalLibraryDirectories>$(MBBSSDKDir)lib\importlibs;$(MBBSSDKDir)lib\v10;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <AdditionalDependencies>wgserver_lib.lib;galgsbl_lib.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <ModuleDefinitionFile>MBBSEMU_EXP.DEF</ModuleDefinitionFile>
+      <EnableCOMDATFolding>false</EnableCOMDATFolding>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)'=='Debug'">
+    <Link>
+      <OptimizeReferences>false</OptimizeReferences>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)'=='Release'">
+    <ClCompile>
+      <FunctionLevelLinking>true</FunctionLevelLinking>
+      <IntrinsicFunctions>true</IntrinsicFunctions>
+    </ClCompile>
+    <Link>
+      <OptimizeReferences>true</OptimizeReferences>
+    </Link>
+  </ItemDefinitionGroup>
+  <!-- Module sources live in the repository root, one level up. -->
+  <ItemGroup>
+    <ClCompile Include="..\BTRIEVE.C" />
+    <ClCompile Include="..\ECHO.C" />
+    <ClCompile Include="..\FLOAT.C" />
+    <ClCompile Include="..\FSDATA.C" />
+    <ClCompile Include="..\FSEDIT.C" />
+    <ClCompile Include="..\MBBSMAIN.C" />
+    <ClCompile Include="..\OUTPUT.C" />
+    <ClCompile Include="..\SUBMOD.C" />
+    <ClCompile Include="..\TIMER.C" />
+    <ClCompile Include="..\TOPMENU.C" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="..\BTRIEVE.H" />
+    <ClInclude Include="..\ECHO.H" />
+    <ClInclude Include="..\FLOAT.H" />
+    <ClInclude Include="..\FSDATA.H" />
+    <ClInclude Include="..\FSEDIT.H" />
+    <ClInclude Include="..\GLOBALS.H" />
+    <ClInclude Include="..\MBBSEMU.H" />
+    <ClInclude Include="..\OUTPUT.H" />
+    <ClInclude Include="..\SUBMOD.H" />
+    <ClInclude Include="..\TIMER.H" />
+    <ClInclude Include="..\TOPMENU.H" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="MBBSEMU_EXP.DEF" />
+    <None Include="..\MBBSEMU.MSG" />
+    <None Include="..\MBBSEMU.MDF" />
+    <None Include="..\MBBSEMU.BCR" />
+    <None Include="..\MBBSEMU.VIR" />
+    <None Include="..\MBBSEMU.DAT" />
+  </ItemGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+  <Target Name="CheckMBBSSDK" BeforeTargets="PrepareForBuild">
+    <Error Condition="!Exists('$(MBBSSDKDir)inc\MAJORBBS.H')" Text="MBBS V10 SDK not found at '$(MBBSSDKDir)'. Clone https://github.com/TheMajorBBS/MBBS-v10-module-SDK next to this repo or pass /p:MBBSSDKDir=..." />
+  </Target>
+</Project>
